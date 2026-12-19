@@ -556,11 +556,11 @@ html.add-open .tabbar{transform:translateY(160%);opacity:0;pointer-events:none;}
    --acc-fg  — текст поверх акцентной заливки
    --acc-ink — акцентный текст и значки на фоне страницы (читаемый оттенок)
    --acc-soft — мягкая подложка (капсула вкладки, бейдж изменения) */
-:root[data-accent="blue"]{--accent:#0a84ff;--acc-fg:#fff;--acc-ink:#409cff;--acc-soft:rgba(10,132,255,.2);--acc-glow:rgba(10,132,255,.45);--tab-ic:#0a84ff;--switch-on:#0a84ff;}
-:root[data-accent="blue"][data-appearance="light"]{--accent:#007aff;--acc-ink:#007aff;--acc-soft:rgba(0,122,255,.12);--acc-glow:rgba(0,122,255,.35);--tab-ic:#007aff;--switch-on:#007aff;}
-:root[data-accent="lime"]{--accent:#b5f23f;--acc-fg:#0b0b0c;--acc-ink:#c3f74a;--acc-soft:rgba(181,242,63,.16);--acc-glow:rgba(150,220,50,.45);--tab-ic:#c3f74a;--switch-on:#9fe03a;}
-:root[data-accent="lime"][data-appearance="light"]{--accent:#8fd42a;--acc-ink:#4d8a00;--acc-soft:rgba(124,194,28,.16);--acc-glow:rgba(124,194,28,.4);--tab-ic:#5e9e0c;--switch-on:#7cc21c;}
-:root[data-accent]{--fill:var(--accent);}
+:root[data-accent="blue"]{--accent:#0a84ff;--acc-fg:#fff;--acc-ink:#409cff;--acc-soft:rgba(10,132,255,.2);--acc-glow:rgba(10,132,255,.45);}
+:root[data-accent="blue"][data-appearance="light"]{--accent:#007aff;--acc-ink:#007aff;--acc-soft:rgba(0,122,255,.12);--acc-glow:rgba(0,122,255,.35);}
+:root[data-accent="lime"]{--accent:#b5f23f;--acc-fg:#0b0b0c;--acc-ink:#b5f23f;--acc-soft:rgba(181,242,63,.16);--acc-glow:rgba(150,220,50,.45);}
+:root[data-accent="lime"][data-appearance="light"]{--accent:#8fd42a;--acc-ink:#4d8a00;--acc-soft:rgba(124,194,28,.16);--acc-glow:rgba(124,194,28,.4);--tab-ic:#8fd42a;--switch-on:#8fd42a;}
+:root[data-accent]{--fill:var(--accent);--tab-ic:var(--accent);--switch-on:var(--accent);}
 /* таббар: акцентом только активная вкладка, капсула под ней — мягкий акцент */
 :root[data-accent] .tab svg{color:var(--text);}
 :root[data-accent] .tab.active svg{color:var(--tab-ic);}
@@ -571,9 +571,9 @@ html.add-open .tabbar{transform:translateY(160%);opacity:0;pointer-events:none;}
 :root[data-accent] #waveBubX{fill:var(--acc-fg);}
 :root[data-accent] .wave-labels span.cur b{background:var(--accent);color:var(--acc-fg);}
 /* значки, бейджи, галочки */
-:root[data-accent] .item-icon svg,:root[data-accent] .nav-ic svg,:root[data-accent] .ctx-ic{color:var(--acc-ink);}
-:root[data-accent] .sec-ic svg{stroke:var(--acc-ink);}
-:root[data-accent] .cur-check{color:var(--acc-ink);}
+:root[data-accent] .item-icon svg,:root[data-accent] .nav-ic svg,:root[data-accent] .ctx-ic{color:var(--accent);}
+:root[data-accent] .sec-ic svg{stroke:var(--accent);}
+:root[data-accent] .cur-check{color:var(--accent);}
 :root[data-accent] .delta{background:var(--acc-soft);color:var(--acc-ink);}
 :root[data-accent] .link-btn{color:var(--acc-ink);}
 :root[data-accent] .cal-d.sel::before{background:var(--accent);box-shadow:0 3px 10px var(--acc-glow);}
