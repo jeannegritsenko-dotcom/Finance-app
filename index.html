@@ -1573,7 +1573,8 @@ document.addEventListener('click',function(e){
   const el=e.target.closest('button, .nav-row, .cur-row, .lang-row, .row, .order-row, .emoji-input, .settings-row, .empty-card, a');
   if(el)buzz('light');
 },true);
-fab.addEventListener('click',function(){buzz('light');toggleAddIsland();});
+/* Меню «+» временно отключено: кнопка ничего не открывает, пока меню переделывается. Вернуть — раскомментировать: */
+// fab.addEventListener('click',function(){buzz('light');toggleAddIsland();});
 function toggleAddIsland(force){const isl=$('addIsland'),v=$('addVeil'),on=force===undefined?!isl.classList.contains('open'):force;isl.classList.toggle('open',on);v.classList.toggle('open',on);fab.classList.toggle('is-open',on);document.documentElement.classList.toggle('add-open',on);}
 $('planSeg').addEventListener('click',function(e){const b=e.target.closest('[data-plan]');if(!b||b.classList.contains('active'))return;buzz('select');this.querySelectorAll('.seg-btn').forEach(function(x){x.classList.toggle('active',x===b);});document.querySelectorAll('#view-goals .plan-pane').forEach(function(p){p.hidden=p.dataset.pane!==b.dataset.plan;});});
 $('addVeil').addEventListener('click',function(){toggleAddIsland(false);});
