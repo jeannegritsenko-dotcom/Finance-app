@@ -545,6 +545,10 @@ html.add-open .tabbar{transform:translateY(160%);opacity:0;pointer-events:none;}
 :root[data-appearance="light"] .tab-pill.moving{background:rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.12),inset 0 0 0 .5px rgba(0,0,0,.07);}
 /* «+» выше капли: она проезжает под кнопкой */
 .fab{position:relative;z-index:3;}
+/* Капсулу можно тащить пальцем: браузер не перехватывает жест на таббаре */
+.tabbar{touch-action:none;}
+.tab svg{transition:transform .45s cubic-bezier(.2,1.6,.4,1);}
+.tab.pill-hover svg{transform:scale(1.15);}
 </style>
 </head>
 <body>
@@ -2480,11 +2484,13 @@ window.__sx&&__sx.ready();
 <script>
 /* ===== Ползунок вкладок: капля, которая перетекает между вкладками =====
    Левый и правый край — две пружины. Передний край (в сторону движения) быстрый, задний отстаёт:
-   капсула вытягивается в каплю, догоняет себя и оседает с лёгким отскоком. */
+   капсула вытягивается в каплю, догоняет себя и оседает с лёгким отскоком.
+   Капсулу можно тащить пальцем по таббару: она следует за пальцем, на каждой вкладке —
+   вибрация, при отпускании открывается вкладка под пальцем. */
 (function(){
-  const pill=document.getElementById('tabPill');if(!pill)return;
+  const pill=document.getElementById('tabPill'),bar=document.querySelector('.tabbar');if(!pill||!bar)return;
   const A={x:0,v:0},B={x:0,v:0},S={x:1,v:0};
-  let tx=0,raf=0,last=0,placed=false,dir=0;
+  let tx=0,raf=0,last=0,placed=false,dir=0,drag=false,held=false;
   const animOff=function(){return document.documentElement.getAttribute('data-anim')==='off';};
   function step(o,t,k,z,dt){o.v+=(-k*(o.x-t)-2*Math.sqrt(k)*z*o.v)*dt;o.x+=o.v*dt;}
   function paint(){
@@ -2495,25 +2501,60 @@ window.__sx&&__sx.ready();
   function travelling(){const w=pill._w||60;return Math.abs((A.x+B.x)/2-(tx+w/2))>3||Math.abs(B.x-A.x-w)>3;}
   function frame(now){
     const dt=Math.min(.032,Math.max(.001,(now-last)/1000));last=now;const w=pill._w||60;
-    const kA=dir<0?560:200,kB=dir<0?200:560,zA=dir<0?.8:.92,zB=dir<0?.92:.8;
+    const fast=drag?1100:560,slow=drag?1100:200,zf=drag?.95:.8,zs=drag?.95:.92;
+    const kA=dir<0?fast:slow,kB=dir<0?slow:fast,zA=dir<0?zf:zs,zB=dir<0?zs:zf;
     step(A,tx,kA,zA,dt);step(B,tx+w,kB,zB,dt);
-    const mv=travelling();pill.classList.toggle('moving',mv);
-    step(S,mv?1.1:1,560,.48,dt);paint();
+    const mv=held||travelling();pill.classList.toggle('moving',mv);
+    step(S,held?1.18:mv?1.1:1,560,.48,dt);paint();
     if(!mv&&Math.abs(A.x-tx)<.2&&Math.abs(B.x-tx-w)<.2&&Math.abs(A.v)+Math.abs(B.v)<6&&Math.abs(S.x-1)<.002&&Math.abs(S.v)<.02){
       A.x=tx;B.x=tx+w;A.v=B.v=0;S.x=1;S.v=0;paint();raf=0;return;
     }
     raf=requestAnimationFrame(frame);
   }
-  function jump(){const w=pill._w||60;A.x=tx;B.x=tx+w;A.v=B.v=S.v=0;S.x=1;pill.classList.remove('moving');paint();}
-  function fit(el){const w=el.offsetWidth+8;if(pill._w!==w){pill.style.width=w+'px';pill._w=w;}return el.offsetLeft-4;}
-  window.moveTabPill=function(el){
-    if(!el)return;const x=fit(el),w=pill._w,c=(A.x+B.x)/2;tx=x;
-    if(!placed||animOff()){placed=true;if(raf){cancelAnimationFrame(raf);raf=0;}jump();return;}
-    if(Math.abs(x+w/2-c)>1)dir=x+w/2>c?1:-1;
+  function jump(){const w=pill._w||60;A.x=tx;B.x=tx+w;A.v=B.v=S.v=0;S.x=held?1.18:1;pill.classList.toggle('moving',held);paint();}
+  function kick(){
+    if(animOff()){if(raf){cancelAnimationFrame(raf);raf=0;}jump();return;}
     if(!raf){last=performance.now();raf=requestAnimationFrame(frame);}
+  }
+  function fit(el){const w=el.offsetWidth+8;if(pill._w!==w){pill.style.width=w+'px';pill._w=w;}return el.offsetLeft-4;}
+  function go(x){const w=pill._w||60,c=(A.x+B.x)/2;if(Math.abs(x+w/2-c)>1)dir=x+w/2>c?1:-1;tx=x;kick();}
+  window.moveTabPill=function(el){
+    if(!el)return;const x=fit(el);
+    if(!placed){placed=true;tx=x;if(raf){cancelAnimationFrame(raf);raf=0;}jump();return;}
+    go(x);
   };
-  window.addEventListener('resize',function(){placed=false;moveTabPill(document.querySelector('.tabbar .tab.active'));});
-  moveTabPill(document.querySelector('.tabbar .tab.active')||document.querySelector('.tab[data-view="home"]'));
+
+  /* ---- Перетаскивание пальцем ---- */
+  const tabEls=function(){return Array.prototype.slice.call(bar.querySelectorAll('.tab'));};
+  const activeTab=function(){return bar.querySelector('.tab.active')||bar.querySelector('.tab[data-view="home"]');};
+  function nearest(cx){let b=null,bd=1e9;tabEls().forEach(function(t){const r=t.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-cx);if(d<bd){bd=d;b=t;}});return b;}
+  function hover(t){tabEls().forEach(function(x){x.classList.toggle('pill-hover',x===t);});}
+  let P=null,suppress=false;
+  bar.addEventListener('pointerdown',function(e){
+    const t=e.target.closest('.tab');if(!t||(e.pointerType==='mouse'&&e.button!==0))return;
+    P={id:e.pointerId,x0:e.clientX,moved:false,cur:t};
+    held=true;hover(t);go(fit(t));
+  });
+  bar.addEventListener('pointermove',function(e){
+    if(!P||e.pointerId!==P.id)return;
+    if(!P.moved){if(Math.abs(e.clientX-P.x0)<8)return;P.moved=true;drag=true;try{bar.setPointerCapture(P.id);}catch(_){}}
+    const r=bar.getBoundingClientRect(),ts=tabEls(),lo=ts[0].offsetLeft-4,hi=ts[ts.length-1].offsetLeft-4;
+    go(Math.max(lo-10,Math.min(hi+10,e.clientX-r.left-(pill._w||60)/2)));
+    const n=nearest(e.clientX);if(n!==P.cur){P.cur=n;hover(n);if(typeof buzz==='function')buzz('select');}
+  });
+  function end(e,cancel){
+    if(!P||e.pointerId!==P.id)return;
+    const p=P;P=null;drag=false;held=false;hover(null);
+    if(p.moved&&!cancel&&p.cur){p.cur.click();suppress=true;setTimeout(function(){suppress=false;},400);}
+    else if(cancel||p.moved)moveTabPill(activeTab());
+    kick();
+  }
+  bar.addEventListener('pointerup',function(e){end(e,false);});
+  bar.addEventListener('pointercancel',function(e){end(e,true);});
+  bar.addEventListener('click',function(e){if(suppress){suppress=false;e.stopPropagation();e.preventDefault();}},true);
+
+  window.addEventListener('resize',function(){placed=false;moveTabPill(activeTab());});
+  moveTabPill(activeTab());
 })();
 </script>
 </body>
