@@ -389,9 +389,9 @@ textarea.form-input{display:block;resize:none;line-height:1.35;font-size:13px;}
 .wheel-value{text-align:center;font-size:15px;color:var(--dim);margin:2px 0 16px;}
 .wheel-wrap{position:relative;height:280px;display:flex;align-items:center;justify-content:center;gap:6px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 70%,transparent 100%);}
 .wheel-highlight{position:absolute;left:4px;right:4px;top:50%;transform:translateY(-50%);height:40px;background:var(--glass-strong);border:1px solid var(--glass-border);border-radius:14px;pointer-events:none;z-index:0;}
-.wheel-col{height:100%;width:64px;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative;z-index:1;}
+.wheel-col{height:100%;width:64px;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative;z-index:1;overscroll-behavior:contain;}
 .wheel-col::-webkit-scrollbar{display:none;}
-.wheel-item{height:40px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;scroll-snap-align:center;color:var(--text);}
+.wheel-item{height:40px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;scroll-snap-align:center;color:var(--text);}
 .wheel-unit{font-size:15px;color:var(--dim);position:relative;z-index:1;width:30px;}
 .report-card{border-radius:24px;padding:18px 20px 14px;margin-bottom:16px;}
 .report-row{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;font-size:15px;color:var(--dim);}
@@ -2249,52 +2249,110 @@ document.addEventListener('visibilitychange',function(){
 });
 
 const _tickSrc='data:audio/mpeg;base64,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';
+/* ===== Барабаны времени как в iOS: тик на каждой строке, цилиндр, бесконечная прокрутка ===== */
 let _tickPool=[];
 for(let i=0;i<4;i++){const a=new Audio(_tickSrc);a.preload='auto';a.volume=.9;_tickPool.push(a);}
 let _tickIdx=0;
+/* Звук через Web Audio: без задержки, в отличие от <audio> */
+let _actx=null,_tickBuf=null,_tickOff=0;
+function _tickInit(){
+  if(_actx)return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{_actx=new AC();}catch(e){_actx=null;return;}
+  try{
+    const bin=atob(_tickSrc.split(',')[1]),u=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    const ok=function(buf){
+      _tickBuf=buf;const d=buf.getChannelData(0);let k=0;
+      while(k<d.length&&Math.abs(d[k])<.01)k++;
+      _tickOff=Math.max(0,k-8)/buf.sampleRate; /* срезаем тишину в начале mp3 */
+    };
+    const p=_actx.decodeAudioData(u.buffer,ok,function(){});
+    if(p&&p.catch)p.catch(function(){});
+  }catch(e){}
+}
+function _tickUnlock(){
+  _tickInit();if(!_actx||(_actx.state==='running'&&_tickBuf))return;
+  if(_actx.state!=='running'){try{_actx.resume();}catch(e){}}
+  try{const s=_actx.createBufferSource();s.buffer=_actx.createBuffer(1,1,22050);s.connect(_actx.destination);s.start(0);}catch(e){}
+}
+['touchstart','pointerdown'].forEach(function(t){document.addEventListener(t,_tickUnlock,{passive:true,capture:true});});
 function tickSound(){
   if(!settings.vibration)return;
   try{
-    const a=_tickPool[_tickIdx];
-    _tickIdx=(_tickIdx+1)%_tickPool.length;
-    a.currentTime=0;
-    a.play().catch(function(){});
+    if(_actx&&_tickBuf&&_actx.state==='running'){
+      const s=_actx.createBufferSource(),g=_actx.createGain();
+      s.buffer=_tickBuf;g.gain.value=.9;s.connect(g);g.connect(_actx.destination);s.start(0,_tickOff);return;
+    }
+    const a=_tickPool[_tickIdx];_tickIdx=(_tickIdx+1)%_tickPool.length;
+    a.currentTime=0;a.play().catch(function(){});
   }catch(e){}
 }
 function buildWheel(el,max,initial,onChange){
-  const PAD=3,ROWH=40,n=max+1+PAD*2;
+  const ROWH=40,PAD=3,N=max+1;
+  const REP=Math.max(9,2*Math.ceil(2400/(N*ROWH))+1),MID=Math.floor(REP/2);
+  const STEP=18*Math.PI/180,R=ROWH/STEP;
   let html='';
   for(let i=0;i<PAD;i++)html+='<div class="wheel-item"></div>';
-  for(let v=0;v<=max;v++)html+='<div class="wheel-item">'+String(v).padStart(2,'0')+'</div>';
+  for(let r=0;r<REP;r++)for(let v=0;v<N;v++)html+='<div class="wheel-item">'+String(v).padStart(2,'0')+'</div>';
   for(let i=0;i<PAD;i++)html+='<div class="wheel-item"></div>';
   el.innerHTML=html;
-  let last=initial;
-  function fade(){
-    const center=el.scrollTop/ROWH+PAD;
-    for(let i=0;i<n;i++){
-      const d=Math.abs(i+.5-center-PAD+PAD);
-      el.children[i].style.opacity=Math.max(.16,1-Math.abs(i+.5-(center))*.34);
+  const items=el.children;
+  let lastIdx=MID*N+initial,lastVal=initial,shown=[],raf=0,idleT=0,touching=false,target=lastIdx*ROWH;
+  const mod=function(i){return ((i%N)+N)%N;};
+  function render(){
+    raf=0;
+    const pos=el.scrollTop/ROWH,c=Math.round(pos)+PAD,next=[];
+    for(let i=Math.max(0,c-6);i<=Math.min(items.length-1,c+6);i++){
+      const d=i-PAD-pos,a=d*STEP,it=items[i];
+      if(Math.abs(a)>=Math.PI/2){it.style.visibility='hidden';next.push(it);continue;}
+      it.style.visibility='';
+      it.style.transform='translateY('+(R*Math.sin(a)-d*ROWH).toFixed(2)+'px) perspective(600px) rotateX('+(-a*180/Math.PI).toFixed(2)+'deg)';
+      it.style.opacity=Math.max(.12,1-Math.abs(d)*.3).toFixed(3);
+      next.push(it);
     }
+    for(let k=0;k<shown.length;k++)if(next.indexOf(shown[k])<0){shown[k].style.transform='';shown[k].style.opacity='';shown[k].style.visibility='';}
+    shown=next;
   }
-  function checkVal(){
-    const idx=Math.round(el.scrollTop/ROWH),val=Math.max(0,Math.min(max,idx));
-    if(val!==last){last=val;buzz('select');tickSound();onChange(val);}
+  function recenter(){
+    if(touching)return;
+    if(Math.abs(Math.floor(lastIdx/N)-MID)<2)return;
+    lastIdx=MID*N+lastVal;el.scrollTop=lastIdx*ROWH;target=el.scrollTop;render();
   }
-  el.addEventListener('scroll',function(){fade();checkVal();});
-  el.scrollTop=initial*ROWH;fade();
-  return {set:function(v){el.scrollTo({top:v*ROWH,behavior:settings.anim?'smooth':'auto'});}};
+  el.addEventListener('scroll',function(){
+    const idx=Math.round(el.scrollTop/ROWH);
+    if(idx!==lastIdx){
+      lastIdx=idx;buzz('select');tickSound();
+      const v=mod(idx);if(v!==lastVal){lastVal=v;onChange(v);}
+    }
+    if(!raf)raf=requestAnimationFrame(render);
+    clearTimeout(idleT);idleT=setTimeout(recenter,220);
+  },{passive:true});
+  el.addEventListener('touchstart',function(){touching=true;},{passive:true});
+  el.addEventListener('touchend',function(){touching=false;clearTimeout(idleT);idleT=setTimeout(recenter,220);},{passive:true});
+  el.addEventListener('touchcancel',function(){touching=false;},{passive:true});
+  /* экран со списком может быть скрыт при создании: ставим позицию, когда он появится */
+  function place(){if(el.clientHeight&&Math.abs(el.scrollTop-target)>1){el.scrollTop=target;}render();}
+  el.scrollTop=target;render();
+  if(window.ResizeObserver)new ResizeObserver(place).observe(el);
+  return {set:function(v){const idx=lastIdx-lastVal+v;el.scrollTo({top:idx*ROWH,behavior:settings.anim?'smooth':'auto'});}};
 }
+/* Во время прокрутки обновляем только подпись; сохранение и перерисовка настроек — когда барабан остановится */
+let _wheelSaveT=0;
+function wheelCommit(){clearTimeout(_wheelSaveT);_wheelSaveT=setTimeout(function(){saveSettings();syncSettingsUI();},350);}
 let wheelH=null,wheelM=null;
 function initLockWheel(){
   const h=Math.floor(settings.lockAfter/60),m=settings.lockAfter%60;
-  wheelH=buildWheel($('wheelH'),5,h,function(v){settings.lockAfter=v*60+(settings.lockAfter%60);saveSettings();syncSettingsUI();});
-  wheelM=buildWheel($('wheelM'),59,m,function(v){settings.lockAfter=Math.floor(settings.lockAfter/60)*60+v;saveSettings();syncSettingsUI();});
+  const upd=function(){$('lockPreview').textContent=lockLabel(settings.lockAfter);wheelCommit();};
+  wheelH=buildWheel($('wheelH'),5,h,function(v){settings.lockAfter=v*60+(settings.lockAfter%60);upd();});
+  wheelM=buildWheel($('wheelM'),59,m,function(v){settings.lockAfter=Math.floor(settings.lockAfter/60)*60+v;upd();});
 }
 let wheelNH=null,wheelNM=null;
 function initNotifyWheel(){
   const h=Math.floor(settings.notifyTime/60),m=settings.notifyTime%60;
-  wheelNH=buildWheel($('wheelNH'),23,h,function(v){settings.notifyTime=v*60+(settings.notifyTime%60);saveSettings();syncSettingsUI();});
-  wheelNM=buildWheel($('wheelNM'),59,m,function(v){settings.notifyTime=Math.floor(settings.notifyTime/60)*60+v;saveSettings();syncSettingsUI();});
+  const upd=function(){$('notifyTimePreview').textContent=timeLabel(settings.notifyTime);wheelCommit();};
+  wheelNH=buildWheel($('wheelNH'),23,h,function(v){settings.notifyTime=v*60+(settings.notifyTime%60);upd();});
+  wheelNM=buildWheel($('wheelNM'),59,m,function(v){settings.notifyTime=Math.floor(settings.notifyTime/60)*60+v;upd();});
 }
 (function(){const si=document.querySelector('#splash .sx-ico img');const ai=$('aboutIcon');if(si&&ai)ai.src=si.src;})();
 collectI18N();buildCurList();buildLangList();initLockWheel();initNotifyWheel();applyHome();applyCompact();applySectionOrder();renderOrderList();renderReport();syncSettingsUI();translateStatic();
