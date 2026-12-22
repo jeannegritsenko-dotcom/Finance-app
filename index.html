@@ -551,7 +551,7 @@ html.add-open .tabbar{transform:translateY(160%);opacity:0;pointer-events:none;}
 .tab.pill-hover svg{transform:scale(1.15);}
 </style>
 <style id="accentTheme">
-#accList{touch-action:none;-webkit-user-select:none;user-select:none;}#accList .ws-opt{transition:background .15s;}#accList .ws-opt.hov{background:var(--glass-strong);}#accList.dragging .ws-opt.sel:not(.hov){background:none;}
+.ws-pop{touch-action:none;-webkit-user-select:none;user-select:none;}.ws-pop .ws-opt{transition:background .15s;}.ws-pop .ws-opt.hov{background:var(--glass-strong);}.ws-pop.dragging .ws-opt.sel:not(.hov){background:none;}
 .acc-tog{cursor:pointer;}
 /* ===== Акцентный цвет =====
    --accent  — заливки (графики, прогресс, переключатели, выбранный день, активная вкладка)
@@ -2337,7 +2337,27 @@ if(settings.pinHash||settings.bio)pinOpen('unlock');
     inp.value=settings.displayName||nm;
     inp.addEventListener('input',function(){settings.displayName=inp.value.trim();saveSettings();renderAccount();});
     document.getElementById('tzList').parentElement.parentElement.addEventListener('click',function(e){const r=e.target.closest('[data-tz]');if(r){settings.tz=r.dataset.tz;changed();}});
-    document.getElementById('wsList').addEventListener('click',function(e){const r=e.target.closest('[data-ws]');if(r){settings.weekStart=+r.dataset.ws;changed();setTimeout(function(){wsBack.classList.remove('open');},200);}});
+    /* Плашки выбора: можно вести пальцем — подсветка едет за пальцем, вибрация на каждом пункте, отпустили — выбрано */
+    window.dragPick=function(list,sel,pick){
+      let dr=null;
+      function optAt(x,y){const el=document.elementFromPoint(x,y),o=el&&el.closest?el.closest(sel):null;return o&&list.contains(o)?o:null;}
+      function clear(){list.querySelectorAll('.hov').forEach(function(x){x.classList.remove('hov');});}
+      function hov(o,feel){if(o===dr.o)return;clear();dr.o=o;if(o){o.classList.add('hov');if(feel)buzz('select');}}
+      function end(){list.classList.remove('dragging');dr=null;}
+      list.addEventListener('pointerdown',function(e){
+        dr={o:null};try{list.setPointerCapture(e.pointerId);}catch(_){}
+        list.classList.add('dragging');hov(optAt(e.clientX,e.clientY),false);
+      });
+      list.addEventListener('pointermove',function(e){if(dr)hov(optAt(e.clientX,e.clientY),true);});
+      list.addEventListener('pointerup',function(){
+        if(!dr)return;const o=dr.o;end();list.__dragAt=Date.now();
+        if(o)pick(o);else clear();
+      });
+      list.addEventListener('pointercancel',function(){if(dr){clear();end();}});
+    };
+    function pickWs(v){settings.weekStart=+v;changed();setTimeout(function(){wsBack.classList.remove('open');},200);}
+    document.getElementById('wsList').addEventListener('click',function(e){if(Date.now()-(this.__dragAt||0)<500)return;const r=e.target.closest('[data-ws]');if(r)pickWs(r.dataset.ws);});
+    dragPick(document.getElementById('wsList'),'[data-ws]',function(o){pickWs(o.dataset.ws);});
     /* всплывающий календарь «Начало месяца» */
     const calBack=document.getElementById('calBack');let calY=0,calM=0;
     const MFULL={ru:['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
@@ -2389,33 +2409,12 @@ if(settings.pinHash||settings.bio)pinOpen('unlock');
       settings.accent=v;settings.accentOn=true;saveSettings();applyTheme();syncSettingsUI();renderAccent();buzz('select');
       setTimeout(function(){accBack.classList.remove('open');},200);
     }
-    let accDragAt=0;
     accBack.addEventListener('click',function(e){
       if(e.target===accBack){accBack.classList.remove('open');return;}
-      if(Date.now()-accDragAt<500)return;
+      if(Date.now()-(document.getElementById('accList').__dragAt||0)<500)return;
       const r=e.target.closest('[data-acc]');if(r)pickAcc(r.dataset.acc);
     });
-    /* Выбор цвета ведением пальца: подсветка едет за пальцем, вибрация на каждом пункте, отпустили — выбрано */
-    (function(){
-      const list=document.getElementById('accList');let dr=null;
-      function optAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('#accList [data-acc]'):null;}
-      function hov(o,feel){
-        if(o===dr.o)return;
-        list.querySelectorAll('.hov').forEach(function(x){x.classList.remove('hov');});
-        dr.o=o;if(o){o.classList.add('hov');if(feel)buzz('select');}
-      }
-      function end(){list.classList.remove('dragging');dr=null;}
-      list.addEventListener('pointerdown',function(e){
-        dr={o:null};try{list.setPointerCapture(e.pointerId);}catch(_){}
-        list.classList.add('dragging');hov(optAt(e.clientX,e.clientY),false);
-      });
-      list.addEventListener('pointermove',function(e){if(dr)hov(optAt(e.clientX,e.clientY),true);});
-      list.addEventListener('pointerup',function(){
-        if(!dr)return;const o=dr.o;end();accDragAt=Date.now();
-        if(o)pickAcc(o.dataset.acc);else list.querySelectorAll('.hov').forEach(function(x){x.classList.remove('hov');});
-      });
-      list.addEventListener('pointercancel',function(){if(!dr)return;list.querySelectorAll('.hov').forEach(function(x){x.classList.remove('hov');});end();});
-    })();
+    dragPick(document.getElementById('accList'),'[data-acc]',function(o){pickAcc(o.dataset.acc);});
     renderAccent();
     const wsBack=document.getElementById('wsBack');
     window.openWeekPop=function(row){openPop(wsBack,row);};
