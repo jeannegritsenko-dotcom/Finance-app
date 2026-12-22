@@ -2259,16 +2259,19 @@ function _tickInit(){
   if(_actx)return;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   try{_actx=new AC();}catch(e){_actx=null;return;}
+  /* Щелчок в духе барабана iOS: синтезируем сухое короткое «тк» (~15 мс) прямо в коде */
   try{
-    const bin=atob(_tickSrc.split(',')[1]),u=new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-    const ok=function(buf){
-      _tickBuf=buf;const d=buf.getChannelData(0);let k=0;
-      while(k<d.length&&Math.abs(d[k])<.01)k++;
-      _tickOff=Math.max(0,k-8)/buf.sampleRate; /* срезаем тишину в начале mp3 */
-    };
-    const p=_actx.decodeAudioData(u.buffer,ok,function(){});
-    if(p&&p.catch)p.catch(function(){});
+    const sr=_actx.sampleRate,n=Math.round(sr*.015),buf=_actx.createBuffer(1,n,sr),d=buf.getChannelData(0);
+    let seed=7,px=0,py=0,peak=0;const rnd=function(){seed=(seed*16807)%2147483647;return seed/1073741823.5-1;};
+    const a=1/(1+2*Math.PI*1800/sr); /* срез низов: без «бубнения» */
+    for(let i=0;i<n;i++){
+      const t=i/sr;
+      const x=rnd()*Math.exp(-t/.0009)*.7+Math.sin(2*Math.PI*3400*t)*Math.exp(-t/.0016)*.55+Math.sin(2*Math.PI*1250*t)*Math.exp(-t/.0022)*.25;
+      py=a*(py+x-px);px=x;d[i]=py;if(Math.abs(py)>peak)peak=Math.abs(py);
+    }
+    for(let i=0;i<n;i++)d[i]=d[i]/peak*.55;
+    const fade=Math.round(sr*.002);for(let i=0;i<fade;i++)d[n-1-i]*=i/fade;
+    _tickBuf=buf;_tickOff=0;
   }catch(e){}
 }
 function _tickUnlock(){
@@ -2282,7 +2285,7 @@ function tickSound(){
   try{
     if(_actx&&_tickBuf&&_actx.state==='running'){
       const s=_actx.createBufferSource(),g=_actx.createGain();
-      s.buffer=_tickBuf;g.gain.value=.9;s.connect(g);g.connect(_actx.destination);s.start(0,_tickOff);return;
+      s.buffer=_tickBuf;g.gain.value=1;s.connect(g);g.connect(_actx.destination);s.start(0,_tickOff);return;
     }
     const a=_tickPool[_tickIdx];_tickIdx=(_tickIdx+1)%_tickPool.length;
     a.currentTime=0;a.play().catch(function(){});
