@@ -304,6 +304,11 @@ input[type=number]{-moz-appearance:textfield;}
 .nav-row.plain{padding:14px 16px;}
 .settings-row+.nav-row.plain,.nav-row.plain+.settings-row{border-top:1px solid var(--hairline);}
 .nav-row:active{background:var(--del-active);}
+.cb-act{display:block;width:100%;padding:14px 16px;border:0;background:none;font:inherit;font-size:15px;font-weight:500;text-align:left;color:#007aff;cursor:pointer;transition:background .15s;}
+.cb-act.red{color:#e5352b;}
+:root[data-appearance="dark"] .cb-act{color:#0a84ff;}:root[data-appearance="dark"] .cb-act.red{color:#ff453a;}
+.cb-act+.cb-act{border-top:1px solid var(--hairline);}.cb-act:active{background:var(--del-active);}.cb-act:disabled{opacity:.45;}
+.cb-what{display:flex;justify-content:space-between;padding:13px 16px;font-size:15px;}.cb-what+.cb-what{border-top:1px solid var(--hairline);}.cb-what span{color:var(--dim);}
 .nav-row+.nav-row::before{content:"";position:absolute;left:68px;right:0;top:0;height:1px;background:var(--hairline);}
 
 /* ===== Свой фон ===== */
@@ -499,7 +504,7 @@ textarea.form-input{display:block;resize:none;line-height:1.35;font-size:13px;}
 /* Пункт «Фон» временно скрыт: вернуть — BG_FEATURE=true и убрать это правило */
 .bg-feature,#sp-appearance .dep-bg{display:none!important;}
 /* Заголовки-капсулы на экране «Главный экран» */
-#sp-home .settings-group-title,#sp-notify .settings-group-title{display:inline-block;font-size:12.5px;font-weight:600;color:var(--dim);background:var(--icon-bg);border-radius:999px;padding:5px 12px;margin:0 2px 9px;}
+#sp-home .settings-group-title,#sp-notify .settings-group-title,#sp-cloudbackup .settings-group-title{display:inline-block;font-size:12.5px;font-weight:600;color:var(--dim);background:var(--icon-bg);border-radius:999px;padding:5px 12px;margin:0 2px 9px;}
 /* Переключатели в настройках (Тёмная / Светлая) — обычный вес шрифта */
 #settingsScreen .seg-btn,#settingsScreen .seg-btn.active{font-weight:400;}
 #settingsScreen .seg-btn{padding-top:5px;padding-bottom:5px;}
@@ -796,6 +801,7 @@ html.add-open .tabbar{transform:translateY(160%);opacity:0;pointer-events:none;}
   <div class="toast glass" id="toast"></div>
 
   <div class="cal-back" id="accBack"><div class="cal-pop ws-pop" role="dialog" id="accList"></div></div>
+  <div class="cal-back" id="bfBack"><div class="cal-pop ws-pop" role="dialog" id="bfList"></div></div>
   <div class="cal-back" id="wsBack"><div class="cal-pop ws-pop" role="dialog" id="wsList"></div></div>
   <div class="cal-back" id="calBack"><div class="cal-pop" role="dialog">
     <div class="cal-head"><button class="cal-nav" id="calPrev" aria-label="Назад"><svg viewBox="0 0 24 24"><use href="#i-chev-l"/></svg></button><div class="cal-title" id="calTitle"></div><button class="cal-nav" id="calNext" aria-label="Вперёд"><svg viewBox="0 0 24 24"><use href="#i-chev-r"/></svg></button></div>
@@ -926,12 +932,7 @@ html.add-open .tabbar{transform:translateY(160%);opacity:0;pointer-events:none;}
     <div class="spage sub" id="sp-cloudbackup"><div class="glow"></div>
       <div class="sp-top"><button class="sp-back" onclick="spBack()"><svg viewBox="0 0 24 24"><use href="#i-chev-l"/></svg>Данные</button></div>
       <h1 class="sp-title">Резервная копия</h1>
-      <div class="settings-body">
-        <div style="text-align:center;font-size:14px;color:var(--dim);margin-bottom:18px;" id="cloudStatus"></div>
-        <button class="submit-btn" id="cloudSaveBtn" style="margin-bottom:10px">Сохранить в облако</button>
-        <button class="reset-btn" id="cloudRestoreBtn">Восстановить из облака</button>
-        <div class="settings-hint">Хранится в защищённом хранилище этого мокапа и видна только вам.</div>
-      </div>
+      <div class="settings-body"><div class="settings-section"><div class="settings-group glass"><div class="settings-row "><div class="sr-t">Автоматическая копия</div><button class="switch" data-key="autoBackup" role="switch" aria-checked="false"><span class="knob"></span></button></div><div class="nav-row plain" id="bfRow" onclick="openBfPop(this)"><span class="nav-lbl">Как часто</span><span class="nav-val" id="bfVal"></span><svg class="nav-chev" viewBox="0 0 24 24"><use href="#i-chev-r"/></svg></div></div></div><div class="settings-section"><div class="settings-group glass"><button class="cb-act" id="cloudSaveBtn">Создать копию сейчас</button><button class="cb-act red" id="cloudRestoreBtn">Восстановить из копии</button></div><div class="sg-foot" id="cloudStatus"></div></div><div class="settings-section" id="cbWhat" hidden><div class="settings-group-title">Что в копии</div><div class="settings-group glass" id="cbWhatList"></div></div><div class="settings-hint">Если смените телефон или переустановите Telegram, все вернется за пару секунд: операции, цели и подписки.</div></div>
     </div>
   </div>
 
@@ -951,7 +952,7 @@ let _uid=1;const uid=()=>_uid++;
 const $=id=>document.getElementById(id);
 /* Акцентный цвет: Настройки → Оформление → Акцентный цвет. Выключить — ACCENT_FEATURE=false */
 const ACCENT_FEATURE=true;
-const DEF={theme:'light',bgOn:false,bgDim:10,bgBlur:24,bgGlass:50,bgv:2,showCredits:true,hideBalance:false,homeGoals:true,homeQuick:true,homeDelta:true,homeSubs:true,homeRecent:true,sectionOrder:['recent','subs','goals','credits'],compact:false,currency:'RUB',nCredit:true,nDays:3,nGoals:true,nLimits:true,nReport:false,nDaily:false,pinHash:null,bio:false,lockAfter:1,lang:'ru',anim:true,vibration:true,showBalanceNotif:true,notifyTime:1200,displayName:'',avatar:null,tz:'auto',monthStart:1,weekStart:1,accent:'none'};
+const DEF={autoBackup:true,backupFreq:'day',theme:'light',bgOn:false,bgDim:10,bgBlur:24,bgGlass:50,bgv:2,showCredits:true,hideBalance:false,homeGoals:true,homeQuick:true,homeDelta:true,homeSubs:true,homeRecent:true,sectionOrder:['recent','subs','goals','credits'],compact:false,currency:'RUB',nCredit:true,nDays:3,nGoals:true,nLimits:true,nReport:false,nDaily:false,pinHash:null,bio:false,lockAfter:1,lang:'ru',anim:true,vibration:true,showBalanceNotif:true,notifyTime:1200,displayName:'',avatar:null,tz:'auto',monthStart:1,weekStart:1,accent:'none'};
 let settings=Object.assign({},DEF);
 let _savedRaw={};
 try{_savedRaw=JSON.parse(localStorage.getItem('financeSettings')||'{}');}catch(e){}
@@ -1005,7 +1006,7 @@ function buzz(kind){
   try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}
 }
 function money(n){const c=cur(),v=Math.abs(Math.round(n)).toLocaleString(c.loc),s=c.pos==='pre'?c.s+v:v+'\u00A0'+c.s;return (n<0?'−':'')+s;}
-const EN={"Пример данных": "Sample data", "Финансы": "Finance", "Баланс": "Balance", "Доход": "Income", "Расход": "Expense", "Цели": "Goals", "+ Добавить": "+ Add", "Кредиты": "Loans", "Доход в этом месяце": "Income this month", "Доход по месяцам": "Income by month", "Апр": "Apr", "Май": "May", "Июн": "Jun", "Июл": "Jul", "Авг": "Aug", "Сен": "Sep", "Источники дохода": "Income sources", "Главная": "Home", "Статистика": "Statistics", "Добавить": "Add", "Цель": "Goal", "Кредит": "Loan", "Назад": "Back", "Настройки": "Settings", "Оформление": "Appearance", "Валюта": "Currency", "Язык": "Language", "Главный экран": "Home screen", "Уведомления": "Notifications", "Безопасность": "Security", "Данные": "Data", "Тема": "Theme", "Тёмная": "Dark", "Светлая": "Light", "Компактные карточки": "Compact cards", "Меньше отступов — помещается больше": "Less spacing, fits more", "Так будут выглядеть суммы": "This is how amounts will look", "Меняется только обозначение валюты — суммы автоматически не пересчитываются.": "Only the currency symbol changes — amounts are not converted.", "Язык интерфейса меняется сразу. Названия ваших целей и кредитов остаются такими, как вы их написали.": "The interface language changes instantly. Names of your goals and loans stay as you typed them.", "Что показывать": "What to show", "Изменение за месяц": "Monthly change", "Строка под балансом": "The line under the balance", "Кнопки «Доход» и «Расход»": "“Income” and “Expense” buttons", "Скройте, если кредитов нет": "Hide it if you have no loans", "Скрытые разделы не удаляются — данные остаются на месте.": "Hidden sections are not deleted — your data stays in place.", "Напоминания": "Reminders", "Платёж по кредиту": "Loan payment", "Напомним заранее": "We’ll remind you in advance", "Напоминать за": "Remind me before", "1 дн.": "1 d", "3 дн.": "3 d", "7 дн.": "7 d", "Прогресс целей": "Goal progress", "Когда накоплено 50% и 100%": "At 50% and 100% saved", "Итоги месяца": "Monthly summary", "Сводка доходов и расходов": "Recap of income and expenses", "Внести операции": "Log transactions", "Вечернее напоминание": "Evening reminder", "Уведомления приходят от бота в Telegram.": "Notifications are sent by the Telegram bot.", "Приватность": "Privacy", "Скрывать баланс": "Hide balance", "Суммы заменяются точками": "Amounts are replaced with dots", "Вход в приложение": "App access", "Код-пароль": "Passcode", "Спрашивать код при входе": "Ask for the code on entry", "Быстрая разблокировка": "Quick unlock", "Автоблокировка": "Auto-lock", "Сразу": "Instantly", "1 мин": "1 min", "5 мин": "5 min", "Сменить код": "Change code", "Код хранится только на этом устройстве.": "The code is stored on this device only.", "Резервная копия": "Backup", "Скопировать копию": "Copy backup", "Восстановить из копии": "Restore from backup", "Копия — это текст с вашими целями, кредитами и суммами. Сохраните его в заметках, чтобы перенести данные.": "A backup is a piece of text with your goals, loans and amounts. Save it in your notes to move your data.", "Восстановить": "Restore", "Сбросить данные мокапа": "Reset demo data", "Вернёт демо-цели, кредиты и суммы. Настройки останутся.": "Restores the demo goals, loans and amounts. Settings are kept.", "Закрыть": "Close", "Вставьте сюда текст копии": "Paste the backup text here", "за месяц": "this month", "из": "of", "Выплачено": "Paid", "Пока нет целей": "No goals yet", "Пока нет кредитов": "No loans yet", "Доходов пока нет": "No income yet", "Удалить": "Delete", "Цель удалена": "Goal deleted", "Кредит удалён": "Loan deleted", "Источник дохода удалён": "Income source deleted", "Открыть детали — экран в разработке": "Open details — screen in development", "Новая цель": "New goal", "Новый кредит": "New loan", "Сумма": "Amount", "Источник": "Source", "Категория": "Category", "(необязательно)": "(optional)", "Название цели": "Goal name", "Нужная сумма": "Target amount", "Название кредита": "Loan name", "Общая сумма": "Total amount", "Уже выплачено": "Already paid", "Доход добавлен: +{v}": "Income added: +{v}", "Расход добавлен: −{v}": "Expense added: −{v}", "Цель «{n}» создана": "Goal “{n}” created", "Кредит «{n}» добавлен": "Loan “{n}” added", "Код-пароль выключен": "Passcode turned off", "Код-пароль включён": "Passcode turned on", "Код сброшен": "Code reset", "Не удалось прочитать копию": "Couldn’t read the backup", "Это не похоже на копию из приложения": "This doesn’t look like a backup from the app", "Копия скопирована": "Backup copied", "Скопируйте текст вручную": "Copy the text manually", "Данные восстановлены": "Data restored", "Придумайте код": "Create a code", "Введите текущий код": "Enter your current code", "Введите код": "Enter your code", "Повторите код": "Repeat the code", "Коды не совпали, попробуйте ещё раз": "Codes didn’t match, try again", "Неверный код": "Wrong code", "Забыли код?": "Forgot the code?", "Отмена": "Cancel", "Нажмите ещё раз — код будет сброшен": "Tap again — the code will be reset", "Показывать баланс в уведомлениях": "Show balance in notifications", "Если выключить, суммы будут скрыты в превью уведомлений": "Turn off to hide amounts in notification previews", "ч": "h", "мин": "min", "Мгновенно": "Instantly", "00 ч 00 мин — блокировать сразу, как только приложение свернули": "00h 00m — lock as soon as the app is minimized", "Экспорт данных": "Export data", "CSV, Excel": "CSV, Excel", "Резервная копия": "Backup", "В облако": "To the cloud", "Импорт данных": "Import data", "Из файла": "From a file", "Сбросить данные": "Reset data", "Удалит все данные, кроме настроек": "Deletes all data except settings", "Удалить все данные": "Delete all data", "Это действие нельзя отменить": "This action cannot be undone", "Нажмите ещё раз для подтверждения": "Tap again to confirm", "Скачать CSV": "Download CSV", "Открывается в Excel, Google Таблицах": "Opens in Excel, Google Sheets", "Скачать Excel": "Download Excel", "Файл .xlsx": ".xlsx file", "В файл попадут баланс, цели, кредиты и источники дохода.": "The file will include your balance, goals, loans and income sources.", "Скачивание недоступно в этом окне": "Downloads are not available in this window", "Файл сохранён": "File saved", "Не удалось скачать": "Couldn't download", "Не удалось загрузить модуль Excel": "Couldn't load the Excel module", "Неподдерживаемый формат файла": "Unsupported file format", "Данные импортированы": "Data imported", "Не удалось прочитать файл": "Couldn't read the file", "Облако недоступно в этом окне": "The cloud is not available in this window", "Сохранено в облако": "Saved to the cloud", "Не удалось сохранить": "Couldn't save", "Резервная копия не найдена": "No backup found", "Восстановлено из облака": "Restored from the cloud", "Не удалось восстановить": "Couldn't restore", "Последняя копия: ": "Last backup: ", "Копий ещё нет": "No backups yet", "Хранится в защищённом хранилище этого мокапа и видна только вам.": "Stored in this mockup's secure storage and visible only to you.", "Регулярные платежи": "Recurring payments", "Пока нет подписок": "No subscriptions yet", "Добавьте регулярные платежи и подписки для отслеживания": "Add recurring payments and subscriptions to track them", "У вас еще нет целей": "You don't have any goals yet", "Создайте и копите на свои желания!": "Create one and save toward what you want!", "Задолженности": "Debts", "Вы еще не брали в долг и не давали в займы": "You haven't borrowed or lent money yet", "Начните отслеживать задолженности, чтобы ничего не забыть": "Start tracking debts so nothing slips through", "Скройте, если их нет": "Hide it if you have none", "Долг": "Debt", "Новый долг": "New debt", "Название долга": "Debt name", "Название подписки": "Subscription name", "Новая подписка": "New subscription", "Долг «{n}» добавлен": "Debt “{n}” added", "Подписка «{n}» добавлена": "Subscription “{n}” added", "Долг удалён": "Debt deleted", "Подписка удалена": "Subscription deleted", "Отчёт": "Report", "Эта неделя": "This week", "Этот месяц": "This month", "Расходы": "Expenses", "Доходы": "Income", "транзакция": "transaction", "транзакции": "transactions", "транзакций": "transactions", "день": "day", "Порядок разделов": "Section order", "Стрелками можно менять порядок целей, задолженностей и регулярных платежей на главном экране.": "Use the arrows to reorder Goals, Debts and Recurring payments on the Home screen.", "Последние транзакции": "Recent transactions", "Пока нет операций": "No transactions yet", "Здесь будут появляться ваши последние доходы и расходы": "Your recent income and expenses will show up here", "Нажмите на смайлик, чтобы выбрать свой": "Tap the emoji to pick your own", "Транзакция удалена": "Transaction deleted", "Когда": "When", "Время уведомлений": "Notification time", "В это время будут приходить дневные напоминания.": "Daily reminders will arrive at this time.", "Время, в которое бот присылает дневные напоминания.": "The time the bot sends daily reminders.", "О платежах": "About payments", "Задолженности, подписки и счета": "Debts, subscriptions and bills", "Записывать расходы": "Log your expenses", "Напомним о забытых расходах": "We'll remind you about expenses you forgot to log", "На паузе": "Paused", "Пополнить": "Add funds", "Приостановить цель": "Pause goal", "Возобновить цель": "Resume goal", "Сумма пополнения, ": "Top-up amount, ", "Цель пополнена на {v}": "Goal topped up by {v}", "Цель приостановлена": "Goal paused", "Цель возобновлена": "Goal resumed", "Отпуск в Японию": "Trip to Japan", "Кредитная карта": "Credit card", "Автокредит": "Car loan", "Зарплата": "Salary", "Фриланс": "Freelance", "Проценты": "Interest", "Другое": "Other", "Поддержать разработчика": "Support the developer", "Поддержать материально мою гениальность": "Support my genius financially", "Скоро здесь можно будет задонатить звёздами": "Soon you'll be able to donate with Stars here", "Обратная связь": "Feedback", "Скоро здесь можно будет написать нам": "Soon you'll be able to write to us here", "Новости и обновления приложения": "App news and updates", "Скоро здесь будут новости и обновления": "News and updates will be here soon", "Часто задаваемые вопросы": "Frequently asked questions", "Раздел с ответами на вопросы скоро появится": "The FAQ section is coming soon", "Face ID недоступен на этом устройстве": "Face ID isn\u2019t available on this device", "Не удалось включить Face ID. Проверьте доступ в настройках Telegram": "Couldn\u2019t turn on Face ID. Check access in Telegram settings", "Face ID не подтверждён — введите код": "Face ID not confirmed \u2014 enter your code", "Разблокировать приложение": "Unlock the app", "Включить вход по Face ID": "Turn on Face ID sign-in", "Приложение заблокировано": "App is locked", "Не получается? Отключить Face ID": "Not working? Turn off Face ID", "Нажмите ещё раз — Face ID будет отключён": "Tap again \u2014 Face ID will be turned off", "Face ID отключён": "Face ID turned off", "Face ID не подтверждён — нажмите на значок": "Face ID not confirmed \u2014 tap the icon"};
+const EN={"Автоматическая копия":"Automatic backup","Как часто":"Frequency","Каждый день":"Every day","Каждую неделю":"Every week","Каждый месяц":"Every month","Создать копию сейчас":"Back up now","Восстановить из копии":"Restore from backup","Что в копии":"In the backup","Операции":"Transactions","Подписки":"Subscriptions","Копия сохранена":"Backup saved","Данные восстановлены":"Data restored","Нажмите ещё раз, чтобы заменить данные":"Tap again to replace your data","Последняя копия: ":"Last backup: ","Если смените телефон или переустановите Telegram, все вернется за пару секунд: операции, цели и подписки.":"If you switch phones or reinstall Telegram, everything comes back in seconds: transactions, goals and subscriptions.","Пример данных": "Sample data", "Финансы": "Finance", "Баланс": "Balance", "Доход": "Income", "Расход": "Expense", "Цели": "Goals", "+ Добавить": "+ Add", "Кредиты": "Loans", "Доход в этом месяце": "Income this month", "Доход по месяцам": "Income by month", "Апр": "Apr", "Май": "May", "Июн": "Jun", "Июл": "Jul", "Авг": "Aug", "Сен": "Sep", "Источники дохода": "Income sources", "Главная": "Home", "Статистика": "Statistics", "Добавить": "Add", "Цель": "Goal", "Кредит": "Loan", "Назад": "Back", "Настройки": "Settings", "Оформление": "Appearance", "Валюта": "Currency", "Язык": "Language", "Главный экран": "Home screen", "Уведомления": "Notifications", "Безопасность": "Security", "Данные": "Data", "Тема": "Theme", "Тёмная": "Dark", "Светлая": "Light", "Компактные карточки": "Compact cards", "Меньше отступов — помещается больше": "Less spacing, fits more", "Так будут выглядеть суммы": "This is how amounts will look", "Меняется только обозначение валюты — суммы автоматически не пересчитываются.": "Only the currency symbol changes — amounts are not converted.", "Язык интерфейса меняется сразу. Названия ваших целей и кредитов остаются такими, как вы их написали.": "The interface language changes instantly. Names of your goals and loans stay as you typed them.", "Что показывать": "What to show", "Изменение за месяц": "Monthly change", "Строка под балансом": "The line under the balance", "Кнопки «Доход» и «Расход»": "“Income” and “Expense” buttons", "Скройте, если кредитов нет": "Hide it if you have no loans", "Скрытые разделы не удаляются — данные остаются на месте.": "Hidden sections are not deleted — your data stays in place.", "Напоминания": "Reminders", "Платёж по кредиту": "Loan payment", "Напомним заранее": "We’ll remind you in advance", "Напоминать за": "Remind me before", "1 дн.": "1 d", "3 дн.": "3 d", "7 дн.": "7 d", "Прогресс целей": "Goal progress", "Когда накоплено 50% и 100%": "At 50% and 100% saved", "Итоги месяца": "Monthly summary", "Сводка доходов и расходов": "Recap of income and expenses", "Внести операции": "Log transactions", "Вечернее напоминание": "Evening reminder", "Уведомления приходят от бота в Telegram.": "Notifications are sent by the Telegram bot.", "Приватность": "Privacy", "Скрывать баланс": "Hide balance", "Суммы заменяются точками": "Amounts are replaced with dots", "Вход в приложение": "App access", "Код-пароль": "Passcode", "Спрашивать код при входе": "Ask for the code on entry", "Быстрая разблокировка": "Quick unlock", "Автоблокировка": "Auto-lock", "Сразу": "Instantly", "1 мин": "1 min", "5 мин": "5 min", "Сменить код": "Change code", "Код хранится только на этом устройстве.": "The code is stored on this device only.", "Резервная копия": "Backup", "Скопировать копию": "Copy backup", "Восстановить из копии": "Restore from backup", "Копия — это текст с вашими целями, кредитами и суммами. Сохраните его в заметках, чтобы перенести данные.": "A backup is a piece of text with your goals, loans and amounts. Save it in your notes to move your data.", "Восстановить": "Restore", "Сбросить данные мокапа": "Reset demo data", "Вернёт демо-цели, кредиты и суммы. Настройки останутся.": "Restores the demo goals, loans and amounts. Settings are kept.", "Закрыть": "Close", "Вставьте сюда текст копии": "Paste the backup text here", "за месяц": "this month", "из": "of", "Выплачено": "Paid", "Пока нет целей": "No goals yet", "Пока нет кредитов": "No loans yet", "Доходов пока нет": "No income yet", "Удалить": "Delete", "Цель удалена": "Goal deleted", "Кредит удалён": "Loan deleted", "Источник дохода удалён": "Income source deleted", "Открыть детали — экран в разработке": "Open details — screen in development", "Новая цель": "New goal", "Новый кредит": "New loan", "Сумма": "Amount", "Источник": "Source", "Категория": "Category", "(необязательно)": "(optional)", "Название цели": "Goal name", "Нужная сумма": "Target amount", "Название кредита": "Loan name", "Общая сумма": "Total amount", "Уже выплачено": "Already paid", "Доход добавлен: +{v}": "Income added: +{v}", "Расход добавлен: −{v}": "Expense added: −{v}", "Цель «{n}» создана": "Goal “{n}” created", "Кредит «{n}» добавлен": "Loan “{n}” added", "Код-пароль выключен": "Passcode turned off", "Код-пароль включён": "Passcode turned on", "Код сброшен": "Code reset", "Не удалось прочитать копию": "Couldn’t read the backup", "Это не похоже на копию из приложения": "This doesn’t look like a backup from the app", "Копия скопирована": "Backup copied", "Скопируйте текст вручную": "Copy the text manually", "Данные восстановлены": "Data restored", "Придумайте код": "Create a code", "Введите текущий код": "Enter your current code", "Введите код": "Enter your code", "Повторите код": "Repeat the code", "Коды не совпали, попробуйте ещё раз": "Codes didn’t match, try again", "Неверный код": "Wrong code", "Забыли код?": "Forgot the code?", "Отмена": "Cancel", "Нажмите ещё раз — код будет сброшен": "Tap again — the code will be reset", "Показывать баланс в уведомлениях": "Show balance in notifications", "Если выключить, суммы будут скрыты в превью уведомлений": "Turn off to hide amounts in notification previews", "ч": "h", "мин": "min", "Мгновенно": "Instantly", "00 ч 00 мин — блокировать сразу, как только приложение свернули": "00h 00m — lock as soon as the app is minimized", "Экспорт данных": "Export data", "CSV, Excel": "CSV, Excel", "Резервная копия": "Backup", "В облако": "To the cloud", "Импорт данных": "Import data", "Из файла": "From a file", "Сбросить данные": "Reset data", "Удалит все данные, кроме настроек": "Deletes all data except settings", "Удалить все данные": "Delete all data", "Это действие нельзя отменить": "This action cannot be undone", "Нажмите ещё раз для подтверждения": "Tap again to confirm", "Скачать CSV": "Download CSV", "Открывается в Excel, Google Таблицах": "Opens in Excel, Google Sheets", "Скачать Excel": "Download Excel", "Файл .xlsx": ".xlsx file", "В файл попадут баланс, цели, кредиты и источники дохода.": "The file will include your balance, goals, loans and income sources.", "Скачивание недоступно в этом окне": "Downloads are not available in this window", "Файл сохранён": "File saved", "Не удалось скачать": "Couldn't download", "Не удалось загрузить модуль Excel": "Couldn't load the Excel module", "Неподдерживаемый формат файла": "Unsupported file format", "Данные импортированы": "Data imported", "Не удалось прочитать файл": "Couldn't read the file", "Облако недоступно в этом окне": "The cloud is not available in this window", "Сохранено в облако": "Saved to the cloud", "Не удалось сохранить": "Couldn't save", "Резервная копия не найдена": "No backup found", "Восстановлено из облака": "Restored from the cloud", "Не удалось восстановить": "Couldn't restore", "Последняя копия: ": "Last backup: ", "Копий ещё нет": "No backups yet", "Хранится в защищённом хранилище этого мокапа и видна только вам.": "Stored in this mockup's secure storage and visible only to you.", "Регулярные платежи": "Recurring payments", "Пока нет подписок": "No subscriptions yet", "Добавьте регулярные платежи и подписки для отслеживания": "Add recurring payments and subscriptions to track them", "У вас еще нет целей": "You don't have any goals yet", "Создайте и копите на свои желания!": "Create one and save toward what you want!", "Задолженности": "Debts", "Вы еще не брали в долг и не давали в займы": "You haven't borrowed or lent money yet", "Начните отслеживать задолженности, чтобы ничего не забыть": "Start tracking debts so nothing slips through", "Скройте, если их нет": "Hide it if you have none", "Долг": "Debt", "Новый долг": "New debt", "Название долга": "Debt name", "Название подписки": "Subscription name", "Новая подписка": "New subscription", "Долг «{n}» добавлен": "Debt “{n}” added", "Подписка «{n}» добавлена": "Subscription “{n}” added", "Долг удалён": "Debt deleted", "Подписка удалена": "Subscription deleted", "Отчёт": "Report", "Эта неделя": "This week", "Этот месяц": "This month", "Расходы": "Expenses", "Доходы": "Income", "транзакция": "transaction", "транзакции": "transactions", "транзакций": "transactions", "день": "day", "Порядок разделов": "Section order", "Стрелками можно менять порядок целей, задолженностей и регулярных платежей на главном экране.": "Use the arrows to reorder Goals, Debts and Recurring payments on the Home screen.", "Последние транзакции": "Recent transactions", "Пока нет операций": "No transactions yet", "Здесь будут появляться ваши последние доходы и расходы": "Your recent income and expenses will show up here", "Нажмите на смайлик, чтобы выбрать свой": "Tap the emoji to pick your own", "Транзакция удалена": "Transaction deleted", "Когда": "When", "Время уведомлений": "Notification time", "В это время будут приходить дневные напоминания.": "Daily reminders will arrive at this time.", "Время, в которое бот присылает дневные напоминания.": "The time the bot sends daily reminders.", "О платежах": "About payments", "Задолженности, подписки и счета": "Debts, subscriptions and bills", "Записывать расходы": "Log your expenses", "Напомним о забытых расходах": "We'll remind you about expenses you forgot to log", "На паузе": "Paused", "Пополнить": "Add funds", "Приостановить цель": "Pause goal", "Возобновить цель": "Resume goal", "Сумма пополнения, ": "Top-up amount, ", "Цель пополнена на {v}": "Goal topped up by {v}", "Цель приостановлена": "Goal paused", "Цель возобновлена": "Goal resumed", "Отпуск в Японию": "Trip to Japan", "Кредитная карта": "Credit card", "Автокредит": "Car loan", "Зарплата": "Salary", "Фриланс": "Freelance", "Проценты": "Interest", "Другое": "Other", "Поддержать разработчика": "Support the developer", "Поддержать материально мою гениальность": "Support my genius financially", "Скоро здесь можно будет задонатить звёздами": "Soon you'll be able to donate with Stars here", "Обратная связь": "Feedback", "Скоро здесь можно будет написать нам": "Soon you'll be able to write to us here", "Новости и обновления приложения": "App news and updates", "Скоро здесь будут новости и обновления": "News and updates will be here soon", "Часто задаваемые вопросы": "Frequently asked questions", "Раздел с ответами на вопросы скоро появится": "The FAQ section is coming soon", "Face ID недоступен на этом устройстве": "Face ID isn\u2019t available on this device", "Не удалось включить Face ID. Проверьте доступ в настройках Telegram": "Couldn\u2019t turn on Face ID. Check access in Telegram settings", "Face ID не подтверждён — введите код": "Face ID not confirmed \u2014 enter your code", "Разблокировать приложение": "Unlock the app", "Включить вход по Face ID": "Turn on Face ID sign-in", "Приложение заблокировано": "App is locked", "Не получается? Отключить Face ID": "Not working? Turn off Face ID", "Нажмите ещё раз — Face ID будет отключён": "Tap again \u2014 Face ID will be turned off", "Face ID отключён": "Face ID turned off", "Face ID не подтверждён — нажмите на значок": "Face ID not confirmed \u2014 tap the icon"};
 Object.assign(EN,{'План':'Plan','Лимиты':'Limits'});
 Object.assign(EN,{'Деньги под контролем':'Money under control','Помогает вести учёт денег: доходы и расходы, долги, подписки и цели.':'Track your money: income and expenses, debts, subscriptions and goals.'});
 Object.assign(EN,{"Частые вопросы": "FAQ", "Возможности Monvelly": "Monvelly features", "Что умеет приложение": "What the app can do", "Доходы и расходы": "Income and expenses", "Записывайте операции, баланс считается сам": "Log transactions, the balance updates itself", "Копите на мечту и видите прогресс": "Save for your dream and track progress", "Задолженности": "Debts", "Сколько выплачено и сколько осталось": "How much is paid and how much is left", "Регулярные платежи": "Recurring payments", "Подписки и ежемесячные счета": "Subscriptions and monthly bills", "Главный экран": "Home screen", "Скрывайте разделы и меняйте порядок": "Hide sections and change their order", "Защита": "Security", "Face ID, код-пароль, скрытие баланса": "Face ID, passcode, hidden balance", "Оформление": "Appearance", "Светлая и тёмная тема": "Light and dark theme", "Валюты и язык": "Currency and language", "Любая валюта, русский и английский": "Any currency, Russian and English", "Цели": "Goals"});
@@ -1733,6 +1734,7 @@ function syncSettingsUI(){
   document.querySelectorAll('#settingsScreen .segmented').forEach(function(g){const k=g.dataset.key;g.querySelectorAll('.seg-btn').forEach(function(b){b.classList.toggle('active',String(settings[k])===b.dataset.val);});});
   document.querySelectorAll('.dep-pin').forEach(function(r){r.style.display=settings.pinHash?'':'none';});
   document.querySelectorAll('.dep-lock').forEach(function(r){r.style.display=(settings.pinHash||settings.bio)?'':'none';});
+  const bfr=document.getElementById('bfRow');if(bfr){bfr.style.opacity=settings.autoBackup?1:.4;bfr.style.pointerEvents=settings.autoBackup?'':'none';}if(window.renderBf)renderBf();
   const dc=document.querySelector('.dep-credit');dc.style.opacity=settings.nCredit?1:.4;dc.style.pointerEvents=settings.nCredit?'':'none';
   const c=cur();
   $('val-appearance').textContent=tr(settings.theme==='light'?'Светлая':'Тёмная');
@@ -2023,30 +2025,115 @@ async function handleImportFile(file){
   }catch(e){notify(tr('Не удалось прочитать файл'));}
 }
 async function getUid(){try{const u=await useCap('user');return u?await u.id():null;}catch(e){return null;}}
-async function cloudDoc(){
-  const db=await useCap('db');if(!db)return null;
-  const uid=await getUid();if(!uid)return null;
-  return db.doc('data/users/'+uid+'/backup');
-}
-function refreshCloudStatus(){
-  const el=$('cloudStatus');if(!el)return;
-  el.textContent=settings.lastCloudBackup?tr('Последняя копия: ')+new Date(settings.lastCloudBackup).toLocaleString(settings.lang==='en'?'en-US':'ru-RU'):tr('Копий ещё нет');
-}
-async function cloudBackup(){
-  const ref=await cloudDoc();
-  if(!ref){notify(tr('Облако недоступно в этом окне'));return;}
-  try{await ref.set(Object.assign({savedAt:Date.now()},snapshotData()));settings.lastCloudBackup=Date.now();saveSettings();refreshCloudStatus();notify(tr('Сохранено в облако'));}
-  catch(e){notify(tr('Не удалось сохранить'));}
-}
-async function cloudRestore(){
-  const ref=await cloudDoc();
-  if(!ref){notify(tr('Облако недоступно в этом окне'));return;}
+/* Резервная копия: облако Telegram (CloudStorage), а вне Telegram — хранилище превью */
+const CB_CHUNK=1300,CB_PAR=8;
+function tgCS(){const t=window.Telegram&&window.Telegram.WebApp;return t&&t.CloudStorage&&t.isVersionAtLeast&&t.isVersionAtLeast('6.9')?t.CloudStorage:null;}
+function csCall(fn,args){return new Promise(function(ok,no){try{fn.apply(null,args.concat([function(err,v){err?no(err):ok(v);}]));}catch(e){no(e);}});}
+async function cloudStore(){
+  const cs=tgCS();
+  if(cs)return {
+    get:async function(){
+      const m=await csCall(cs.getItem.bind(cs),['bk_meta']);if(!m)return null;
+      const meta=JSON.parse(m),keys=[];for(let i=0;i<meta.n;i++)keys.push('bk_'+i);
+      let txt='';for(let i=0;i<keys.length;i+=50){const part=await csCall(cs.getItems.bind(cs),[keys.slice(i,i+50)]);keys.slice(i,i+50).forEach(function(k){txt+=part[k]||'';});}
+      return {meta:meta,data:JSON.parse(txt)};
+    },
+    meta:async function(){const m=await csCall(cs.getItem.bind(cs),['bk_meta']);return m?JSON.parse(m):null;},
+    set:async function(meta,data){
+      const txt=JSON.stringify(data),parts=[];for(let i=0;i<txt.length;i+=CB_CHUNK)parts.push(txt.slice(i,i+CB_CHUNK));
+      for(let i=0;i<parts.length;i+=CB_PAR)await Promise.all(parts.slice(i,i+CB_PAR).map(function(p,j){return csCall(cs.setItem.bind(cs),['bk_'+(i+j),p]);}));
+      const old=await csCall(cs.getItem.bind(cs),['bk_meta']).catch(function(){return null;});
+      meta.n=parts.length;await csCall(cs.setItem.bind(cs),['bk_meta',JSON.stringify(meta)]);
+      const on=old?(JSON.parse(old).n||0):0,extra=[];for(let i=parts.length;i<on;i++)extra.push('bk_'+i);
+      if(extra.length)csCall(cs.removeItems.bind(cs),[extra]).catch(function(){});
+    }
+  };
   try{
-    const snap=await ref.get();
-    if(!snap.exists){notify(tr('Резервная копия не найдена'));return;}
-    applySnapshot(snap.data());notify(tr('Восстановлено из облака'));
-  }catch(e){notify(tr('Не удалось восстановить'));}
+    const db=await useCap('db');if(!db)return null;const uid=await getUid();if(!uid)return null;
+    const ref=db.doc('data/users/'+uid+'/backup');
+    return {
+      get:async function(){const sn=await ref.get();if(!sn.exists)return null;const d=sn.data();return {meta:d.meta||{savedAt:d.savedAt},data:d};},
+      meta:async function(){const sn=await ref.get();if(!sn.exists)return null;const d=sn.data();return d.meta||{savedAt:d.savedAt};},
+      set:async function(meta,data){await ref.set(Object.assign({},data,{savedAt:meta.savedAt,meta:meta}));}
+    };
+  }catch(e){return null;}
 }
+function backupCounts(d){return {tx:(d.transactions||[]).length,goals:(d.goals||[]).length,credits:(d.credits||[]).length,subs:(d.subs||[]).length,sources:(d.sources||[]).length};}
+function fmtBackupDate(ts){
+  const d=zoned(ts),n=zoned(Date.now()),en=settings.lang==='en',p=function(x){return String(x).padStart(2,'0');};
+  const t=p(d.getHours())+':'+p(d.getMinutes());
+  const day=function(x){return x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate();};
+  const y=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1);
+  if(day(d)===day(n))return (en?'today at ':'сегодня в ')+t;
+  if(day(d)===day(y))return (en?'yesterday at ':'вчера в ')+t;
+  const o={day:'numeric',month:'long'};if(d.getFullYear()!==n.getFullYear())o.year='numeric';
+  return d.toLocaleDateString(en?'en-US':'ru-RU',o)+(en?' at ':' в ')+t;
+}
+let cbMeta=undefined;
+function renderBackupStatus(){
+  const el=$('cloudStatus');if(!el)return;
+  const ts=cbMeta&&cbMeta.savedAt||settings.lastCloudBackup;
+  el.textContent=ts?tr('Последняя копия: ')+fmtBackupDate(ts):(cbMeta===null?tr('Копий ещё нет'):'');
+  const w=$('cbWhat'),c=cbMeta&&cbMeta.counts;
+  if(!c){w.hidden=true;return;}
+  w.hidden=false;
+  const rows=[['Операции',c.tx],['Цели',c.goals],['Кредиты',c.credits],['Подписки',c.subs]];
+  $('cbWhatList').innerHTML=rows.map(function(r){return '<div class="cb-what">'+tr(r[0])+'<span>'+r[1]+'</span></div>';}).join('');
+}
+async function refreshCloudStatus(){
+  renderBackupStatus();
+  const st=await cloudStore();if(!st){if(cbMeta===undefined)cbMeta=null;renderBackupStatus();return;}
+  try{cbMeta=await st.meta();}catch(e){}
+  renderBackupStatus();
+}
+let cbBusy=false;
+async function doBackup(silent){
+  if(cbBusy)return false;cbBusy=true;
+  try{
+    const st=await cloudStore();
+    if(!st){if(!silent)notify(tr('Облако недоступно в этом окне'));return false;}
+    const data=snapshotData(),meta={v:1,savedAt:Date.now(),counts:backupCounts(data)};
+    await st.set(meta,data);
+    cbMeta=meta;settings.lastCloudBackup=meta.savedAt;saveSettings();renderBackupStatus();
+    if(!silent){notify(tr('Копия сохранена'));buzz('success');}
+    return true;
+  }catch(e){if(!silent){notify(tr('Не удалось сохранить'));buzz('error');}return false;}
+  finally{cbBusy=false;}
+}
+function cloudBackup(){const b=$('cloudSaveBtn');b.disabled=true;doBackup(false).finally(function(){b.disabled=false;});}
+let cbArm=0;
+async function cloudRestore(){
+  const b=$('cloudRestoreBtn');
+  if(Date.now()-cbArm>4000){
+    cbArm=Date.now();b.textContent=tr('Нажмите ещё раз, чтобы заменить данные');buzz('error');
+    setTimeout(function(){if(Date.now()-cbArm>=3900)b.textContent=tr('Восстановить из копии');},4000);
+    return;
+  }
+  cbArm=0;b.textContent=tr('Восстановить из копии');
+  const st=await cloudStore();
+  if(!st){notify(tr('Облако недоступно в этом окне'));return;}
+  try{
+    const r=await st.get();
+    if(!r){notify(tr('Резервная копия не найдена'));return;}
+    applySnapshot(r.data);cbMeta=r.meta;settings.lastCloudBackup=r.meta.savedAt||settings.lastCloudBackup;saveSettings();renderBackupStatus();
+    notify(tr('Данные восстановлены'));buzz('success');
+  }catch(e){notify(tr('Не удалось восстановить'));buzz('error');}
+}
+/* Автокопия: при открытии приложения, если с прошлой прошло больше суток (недели, месяца) */
+const BF={day:864e5,week:6048e5,month:2592e6};
+async function autoBackupTick(){
+  if(!settings.autoBackup)return;
+  const d=snapshotData(),c=backupCounts(d);
+  if(!c.tx&&!c.goals&&!c.credits&&!c.subs&&!c.sources)return;
+  const st=await cloudStore();if(!st)return;
+  let meta=null;try{meta=await st.meta();}catch(e){return;}
+  /* на новом устройстве копию в облаке не трогаем, пока человек сам не восстановит или не сохранит */
+  if(meta&&!settings.lastCloudBackup)return;
+  const last=meta&&meta.savedAt||0;
+  if(Date.now()-last<(BF[settings.backupFreq]||BF.day))return;
+  doBackup(true);
+}
+setTimeout(autoBackupTick,4000);
 document.getElementById('exportCsvBtn').addEventListener('click',exportCSV);
 document.getElementById('exportXlsxBtn').addEventListener('click',exportXLSX);
 document.getElementById('cloudSaveBtn').addEventListener('click',cloudBackup);
@@ -2481,6 +2568,23 @@ if(settings.pinHash||settings.bio)pinOpen('unlock');
     });
     dragPick(document.getElementById('accList'),'[data-acc]',function(o){pickAcc(o.dataset.acc);});
     renderAccent();
+    const BFREQ=[['day','Каждый день'],['week','Каждую неделю'],['month','Каждый месяц']];
+    const bfBack=document.getElementById('bfBack');
+    function renderBf(){
+      const v=settings.backupFreq;
+      const bv=document.getElementById('bfVal');if(bv)bv.textContent=tr((BFREQ.find(function(x){return x[0]===v;})||BFREQ[0])[1]);
+      document.getElementById('bfList').innerHTML=BFREQ.map(function(x){return '<button class="ws-opt'+(v===x[0]?' sel':'')+'" data-bf="'+x[0]+'">'+tr(x[1])+'</button>';}).join('');
+    }
+    window.renderBf=renderBf;
+    window.openBfPop=function(row){renderBf();openPop(bfBack,row);};
+    function pickBf(v){settings.backupFreq=v;saveSettings();renderBf();buzz('select');setTimeout(function(){bfBack.classList.remove('open');},200);}
+    bfBack.addEventListener('click',function(e){
+      if(e.target===bfBack){bfBack.classList.remove('open');return;}
+      if(Date.now()-(document.getElementById('bfList').__dragAt||0)<500)return;
+      const r=e.target.closest('[data-bf]');if(r)pickBf(r.dataset.bf);
+    });
+    dragPick(document.getElementById('bfList'),'[data-bf]',function(o){pickBf(o.dataset.bf);});
+    renderBf();
     const wsBack=document.getElementById('wsBack');
     window.openWeekPop=function(row){openPop(wsBack,row);};
     wsBack.addEventListener('click',function(e){if(e.target===wsBack)wsBack.classList.remove('open');});
