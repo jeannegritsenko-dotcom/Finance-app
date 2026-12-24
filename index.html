@@ -570,6 +570,8 @@ html.add-open .tabbar{transform:translateY(160%);opacity:0;pointer-events:none;}
 :root[data-accent="lime"][data-appearance="light"]{--accent:#8fd42a;--acc-ink:#4d8a00;--acc-soft:rgba(124,194,28,.16);--acc-glow:rgba(124,194,28,.4);--tab-ic:#8fd42a;--switch-on:#8fd42a;}
 :root[data-accent="olive"]{--accent:#8b9b78;--acc-fg:#0b0b0c;--acc-ink:#8b9b78;--acc-soft:rgba(139,155,120,.18);--acc-glow:rgba(139,155,120,.45);}
 :root[data-accent="olive"][data-appearance="light"]{--acc-fg:#fff;--acc-ink:#5f6e4e;--acc-soft:rgba(139,155,120,.16);--acc-glow:rgba(139,155,120,.4);}
+:root[data-accent="cream"]{--accent:#bbdfff;--acc-fg:#0b0b0c;--acc-ink:#bbdfff;--acc-soft:rgba(187,223,255,.16);--acc-glow:rgba(187,223,255,.45);}
+:root[data-accent="cream"][data-appearance="light"]{--accent:#8ec3f5;--acc-fg:#0b0b0c;--acc-ink:#3a7bc0;--acc-soft:rgba(142,195,245,.2);--acc-glow:rgba(142,195,245,.45);}
 :root[data-accent]{--fill:var(--accent);--tab-ic:var(--accent);--switch-on:var(--accent);}
 /* таббар: акцентом только активная вкладка, капсула под ней — мягкий акцент */
 :root[data-accent] .tab svg{color:var(--text);}
@@ -965,7 +967,7 @@ function saveSettings(){try{localStorage.setItem('financeSettings',JSON.stringif
 function applyTheme(){
   document.documentElement.setAttribute('data-appearance',settings.theme==='light'?'light':'dark');
   if(settings.accentOn===undefined)settings.accentOn=!!(settings.accent&&settings.accent!=='none');
-  if(['blue','lime','olive'].indexOf(settings.accent)<0)settings.accent='blue';
+  if(['blue','lime','olive','cream'].indexOf(settings.accent)<0)settings.accent='blue';
   if(ACCENT_FEATURE&&settings.accentOn)document.documentElement.setAttribute('data-accent',settings.accent);else document.documentElement.removeAttribute('data-accent');
   const tg=window.Telegram&&window.Telegram.WebApp;
   if(tg){
@@ -1012,7 +1014,7 @@ Object.assign(EN,{'План':'Plan','Лимиты':'Limits'});
 Object.assign(EN,{'Деньги под контролем':'Money under control','Помогает вести учёт денег: доходы и расходы, долги, подписки и цели.':'Track your money: income and expenses, debts, subscriptions and goals.'});
 Object.assign(EN,{"Частые вопросы": "FAQ", "Возможности Monvelly": "Monvelly features", "Что умеет приложение": "What the app can do", "Доходы и расходы": "Income and expenses", "Записывайте операции, баланс считается сам": "Log transactions, the balance updates itself", "Копите на мечту и видите прогресс": "Save for your dream and track progress", "Задолженности": "Debts", "Сколько выплачено и сколько осталось": "How much is paid and how much is left", "Регулярные платежи": "Recurring payments", "Подписки и ежемесячные счета": "Subscriptions and monthly bills", "Главный экран": "Home screen", "Скрывайте разделы и меняйте порядок": "Hide sections and change their order", "Защита": "Security", "Face ID, код-пароль, скрытие баланса": "Face ID, passcode, hidden balance", "Оформление": "Appearance", "Светлая и тёмная тема": "Light and dark theme", "Валюты и язык": "Currency and language", "Любая валюта, русский и английский": "Any currency, Russian and English", "Цели": "Goals"});
 const LANGS=[{c:'ru',code:'RU',n:'Русский'},{c:'en',code:'EN',n:'English'}];
-Object.assign(EN,{"Акцентный цвет":"Accent color","Без акцента":"None","Синий":"Blue","Салатовый":"Lime","Оливковый":"Olive"});
+Object.assign(EN,{"Акцентный цвет":"Accent color","Без акцента":"None","Синий":"Blue","Салатовый":"Lime","Оливковый":"Olive","Голубой":"Light blue"});
 const tr=function(s){return settings.lang==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s;};
 const tf=function(s,k,v){return tr(s).replace(k,function(){return v;});};
 
@@ -2549,7 +2551,7 @@ if(settings.pinHash||settings.bio)pinOpen('unlock');
       pop.style.transformOrigin=below?'top right':'bottom right';
       back.classList.add('open');buzz('light');
     }
-    const ACCENTS=[['none','Без акцента'],['blue','Синий'],['lime','Салатовый'],['olive','Оливковый']];
+    const ACCENTS=[['none','Без акцента'],['blue','Синий'],['lime','Салатовый'],['olive','Оливковый'],['cream','Голубой']];
     const accBack=document.getElementById('accBack');
     function renderAccent(){
       const a=settings.accent;
